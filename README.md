@@ -158,3 +158,115 @@ Input: `email` dan `password`. Jika cocok, mengembalikan `200 OK` dengan `data`:
 #### 5. `POST /bookings`
 Hanya dapat diakses oleh akun dengan peran `customer` (selain itu ditolak dengan `403 Forbidden`).
 
+
+| Jenis Layanan | Field Wajib |
+| :--- | :--- |
+| **Semua jenis** | `service_id`, `address` (10–255 karakter) |
+| **Kunjungan (`visit`)** | `date`, `time` (`HH:MM`), `issue` (5–150 karakter) |
+| **Sesi (`session`)** | `date`, `time`, `hours` (1–8) |
+| **Penyewaan (`rental`)** | `start_date`, `end_date`, `quantity` (1–50, dibatasi sisa stok, lama sewa maksimal 14 hari) |
+
+> `notes` bersifat opsional (maksimal 500 karakter). Format tanggal `YYYY-MM-DD`, rentang mulai hari ini hingga 60 hari ke depan.
+
+Contoh respons `201 Created`:
+```json
+{
+  "success": true,
+  "message": "Booking dibuat.",
+  "data": {
+    "code": "RW-FCJDWCEM",
+    "status": "pending",
+    "business": "Sejuk Laweyan",
+    "service": "Cuci AC split",
+    "type": "visit",
+    "scheduled_at": "2027-01-06T09:00:00+07:00",
+    "ends_at": "2027-01-06T10:00:00+07:00",
+    "quantity": 1,
+    "total_price": 75000,
+    "estimate_amount": null
+  }
+}
+```
+
+Contoh respons `409 Conflict` (saat jadwal bentrok):
+```json
+{
+  "success": false,
+  "message": "Jadwal bentrok dengan booking lain. Pilih jam berbeda.",
+  "errors": {}
+}
+```
+
+#### 6. `PATCH /bookings/{code}`
+Mengubah status pesanan sesuai alur peran:
+
+| Status asal | `action` | Pelaku | Status baru |
+| :--- | :--- | :--- | :--- |
+| `pending` | `accept` / `reject` | penyedia | `accepted` / `rejected` |
+| `pending`, `accepted` | `cancel` | pelanggan | `cancelled` |
+| `accepted` | `estimate` | penyedia | `estimated` |
+| `estimated` | `approve` / `decline` | pelanggan | `approved` / `declined` |
+| `approved` | `start` | penyedia | `in_progress` |
+| `in_progress` | `complete` | penyedia | `completed` |
+
+Field `amount` wajib diisi saat `action=estimate` (rentang `1000`–`100000000`). Field `note` opsional (maksimal 255 karakter). Respons menggunakan struktur objek booking yang sama dengan pesan `"Status diperbarui."`.
+
+#### 7. `POST /reviews`
+Dapat dikirim tanpa login menggunakan `code` (kode booking berstatus `completed`), `phone` (nomor HP/email pemesan), `name` (2–60 karakter), `rating` (1–5 kelipatan 0,5), dan `comment` (10–600 karakter tanpa tautan). Hanya berlaku satu kali per booking (`201 Created` dengan `data`: `{"id": 1, "status": "approved"}`).
+
+---
+
+## Cara menguji (localhost)
+
+```bash
+# 1. Uji respons berhasil (200 OK)
+curl -i -H "Accept: application/json" "http://localhost:8000/api/businesses?category=servis-ac"
+
+# 2. Uji data tidak ditemukan (404 Not Found)
+curl -i -H "Accept: application/json" http://localhost:8000/api/businesses/tidak-ada
+
+# 3. Uji validasi input gagal (422 Unprocessable Entity)
+curl -i -H "Accept: application/json" "http://localhost:8000/api/businesses?type=x"
+
+# 4. Uji akses tanpa token (401 Unauthorized)
+curl -i -H "Accept: application/json" http://localhost:8000/api/bookings
+
+# 5. Uji buat booking (201 Created), lalu kirim ulang untuk uji bentrok (409 Conflict)
+# (Ganti TOKEN dengan hasil dari POST /login dan sesuaikan tanggal)
+curl -i -H "Accept: application/json" -H "Authorization: Bearer TOKEN" \
+  -d "service_id=1&date=2027-01-06&time=09:00" \
+  -d "issue=AC tidak dingin" -d "address=Jalan Dr. Radjiman No. 10" \
+  http://localhost:8000/api/bookings
+```
+
+---
+
+## Kontribusi saya
+
+* Merancang skema basis data dan relasi entitas (pelanggan, penyedia jasa, layanan, booking, riwayat status, chat, dan ulasan) beserta berkas migrasi di `database/migrations/`.
+* Mengembangkan aturan validasi server di `BookingRequest` serta memisahkan logika bisnis pengecekan jadwal bentrok, stok sewa, dan transisi status booking ke dalam `BookingService`.
+* Menyusun antarmuka API di `routes/api.php`, menyeragamkan format respons JSON melalui `ApiResponse` dan `DomainException`, serta menguji seluruh skenario sukses dan galat menggunakan `curl`.
+
+---
+
+## Penggunaan AI
+
+Kerangka awal kode Laravel dan struktur dokumentasi disusun dengan bantuan asisten AI. Seluruh hasil keluaran AI kemudian diperiksa ulang, disesuaikan aturan bisnisnya (seperti pembatasan durasi sewa maksimal 14 hari, validasi kecamatan di Surakarta, dan penanganan status `409 Conflict` saat jadwal bentrok), serta diuji satu per satu pada lingkungan lokal hingga seluruh endpoint berjalan sesuai kontrak.
+
+---
+
+## Deploy (InfinityFree)
+
+1. Impor berkas `database/rawat.sql` ke database MySQL hosting.
+2. Unggah seluruh berkas proyek ke direktori `htdocs/`.
+3. Sesuaikan `APP_URL` dan pengaturan database `DB_*` pada berkas `.env`, lalu pastikan akses publik ke `/core/.env` mengembalikan status `403`.
+4. Buka `/cek-hosting.php` untuk memeriksa kesiapan server, lalu hapus berkas tersebut setelah selesai. *(Catatan: hosting gratis memblokir request langsung dari curl/Postman, sehingga pengujian endpoint API didokumentasikan pada lingkungan localhost).*
+
+---
+
+## Belum tersedia
+
+Fitur reset kata sandi mandiri melalui email, verifikasi email otomatis saat pendaftaran, notifikasi *real-time*, serta pengeditan data profil pelanggan oleh admin.
+
+Dokumen pendukung lainnya: `docs/API.md` dan `docs/PETA_KOMPETENSI.md`.
+
