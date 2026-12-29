@@ -1,0 +1,9 @@
+/vendor/
+/.env
+/storage/logs/*
+/storage/framework/*/*
+/public/uploads/*
+!/public/uploads/.htaccess
+/bootstrap/cache/*.php
+/dist/
+/database/*.sqlite

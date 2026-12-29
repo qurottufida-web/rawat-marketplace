@@ -1,0 +1,19 @@
+@extends('layouts.app')
+@section('title', 'Tentang')
+@section('content')
+<section class="wrap"><div class="dashhead"><span class="eyebrow">Tentang RAWAT</span><h1>Satu tempat untuk urusan rumah di Solo</h1><p>RAWAT mempertemukan warga yang butuh bantuan dengan pemilik usaha jasa di sekitarnya.</p></div>
+<div class="chips"><a href="#pelanggan">Saya pelanggan</a><a href="#penyedia">Saya punya usaha jasa</a><a href="#tanya">Pertanyaan umum</a></div>
+<article class="story reveal" id="pelanggan">
+    <div class="art"><svg viewBox="0 0 320 200" role="img" aria-label="Pelanggan memesan jasa lewat ponsel"><rect width="320" height="200" rx="24" fill="#f6e9dc"/><rect y="168" width="320" height="32" fill="#e7d3bf"/><circle cx="268" cy="40" r="18" fill="#d2ab67"/><path d="M28 100l52-40 52 40z" fill="#86264a"/><rect x="40" y="100" width="80" height="68" fill="#fff"/><rect x="68" y="128" width="24" height="40" fill="#d2ab67"/><rect x="150" y="48" width="70" height="120" rx="12" fill="#3f101f"/><rect x="156" y="60" width="58" height="96" rx="4" fill="#fff"/><path d="M164 80h42M164 94h30" stroke="#d9c6b8" stroke-width="6"/><rect x="164" y="126" width="42" height="18" rx="9" fill="#86264a"/><circle cx="264" cy="88" r="18" fill="#e8b48c"/><path d="M238 170v-32c0-38 52-38 52 0v32z" fill="#86264a"/><path d="M246 84c0-28 36-28 36 0-10-10-26-10-36 0z" fill="#3b1d22"/></svg></div>
+    <div><h2>Untuk pelanggan</h2><p>Keran bocor, AC tidak dingin, butuh genset atau guru les? Cari, pesan, dan pantau dari ponsel.</p><ol class="steps"><li><b>Cari jasanya</b><span>Buka Jelajahi, pilih kategori atau kecamatan.</span></li><li><b>Tanya dulu kalau ragu</b><span>Tekan Chat untuk bertanya ke penyedia.</span></li><li><b>Pesan jadwal</b><span>Isi formulir sesuai jenisnya: kunjungan, sewa, atau sesi.</span></li><li><b>Setujui estimasi</b><span>Pekerjaan jalan setelah kamu setuju. Bayar langsung ke penyedia.</span></li><li><b>Beri ulasan</b><span>Ceritakan hasilnya supaya orang lain terbantu.</span></li></ol><a class="btn" href="{{ route('explore') }}">Mulai cari jasa</a></div>
+</article>
+<article class="story reveal flip" id="penyedia">
+    <div class="art"><svg viewBox="0 0 320 200" role="img" aria-label="Pemilik usaha di depan tokonya"><rect width="320" height="200" rx="24" fill="#f6e9dc"/><rect y="168" width="320" height="32" fill="#e7d3bf"/><circle cx="268" cy="40" r="18" fill="#d2ab67"/><circle cx="70" cy="88" r="18" fill="#e8b48c"/><path d="M44 170v-32c0-38 52-38 52 0v32z" fill="#2f6b62"/><path d="M52 84c0-28 36-28 36 0-10-10-26-10-36 0z" fill="#3b1d22"/><rect x="150" y="84" width="140" height="84" fill="#fff"/><path d="M142 84l12-30h132l12 30z" fill="#86264a"/><path d="M172 54l-6 30h26l-2-30zm50 0l2 30h26l-6-30z" fill="#d2ab67"/><rect x="200" y="112" width="40" height="56" fill="#3f101f"/></svg></div>
+    <div><h2>Untuk penyedia jasa</h2><p>Akun penyedia dipegang pemilik toko atau jasa itu sendiri. Satu akun, satu usaha, sehingga pesanan dan harga tidak tercampur.</p><ol class="steps"><li><b>Daftar</b><span>Pilih daftar sebagai penyedia jasa.</span></li><li><b>Isi toko</b><span>Lengkapi profil, titik lokasi, jam buka, layanan, dan harga.</span></li><li><b>Tunggu verifikasi</b><span>Toko tampil setelah disetujui admin.</span></li><li><b>Terima pesanan</b><span>Balas chat, kirim estimasi, dan perbarui status pekerjaan.</span></li></ol><a class="btn" href="{{ route('register', ['role' => 'provider']) }}">Daftarkan usaha</a></div>
+</article>
+<h2 id="tanya">Pertanyaan umum</h2>
+@foreach (['Apakah RAWAT memungut pembayaran?' => 'Tidak. Pembayaran dilakukan langsung antara pelanggan dan penyedia.', 'Apakah harus punya akun untuk melihat jasa?' => 'Tidak. Akun baru diperlukan untuk memesan dan chat.', 'Apakah semua penyedia asli?' => 'Selama masa uji coba, sebagian profil dan ulasan adalah contoh.'] as $q => $a)
+    <details class="card pad"><summary>{{ $q }}</summary><p>{{ $a }}</p></details>
+@endforeach
+</section>
+@endsection
